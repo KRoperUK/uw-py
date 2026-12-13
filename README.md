@@ -127,6 +127,20 @@ python scripts/discover_api.py parse-har capture.har
 This is **not required** for normal use — the library ships with hardcoded
 endpoints discovered from `myaccount.uw.co.uk/` in July 2026.
 
+## Browser session cookie refresher (optional)
+
+UW's login is behind Castle, which `login()` cannot pass. `scripts/refresh_session_cookie.py`
+logs in with a real Chromium (Playwright) and prints a `Cookie:` string and user agent:
+
+```bash
+uv pip install -e ".[browser]" && playwright install chromium   # once
+UW_EMAIL=you@example.com UW_PASSWORD=... python scripts/refresh_session_cookie.py
+python scripts/refresh_session_cookie.py --headed   # if headless is blocked, or for MFA
+```
+
+Paste the cookie string into uw-hass "Session cookie" and the user agent into "User agent"
+(Add Integration or reauth). Output goes to stdout only; nothing is written to disk.
+
 ## Architecture
 
 ```
