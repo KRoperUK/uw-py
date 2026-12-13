@@ -76,7 +76,7 @@ def fetch_cookies(email: str, password: str, *, headed: bool, timeout_s: int) ->
         try:
             browser = pw.chromium.launch(headless=not headed)
         except PlaywrightError as exc:
-            raise SystemExit(f"cannot launch Chromium (`playwright install chromium`?): {exc}") from None
+            raise SystemExit(f"cannot launch Chromium (run playwright install): {exc}") from None
         try:
             context = browser.new_context()
             page = context.new_page()
