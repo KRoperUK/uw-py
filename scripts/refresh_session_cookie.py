@@ -33,7 +33,8 @@ import os
 import sys
 from typing import Any
 
-LOGIN_URL = "https://account.uw.co.uk/v2/login"
+# Entry must be myaccount: hitting account.uw.co.uk/v2/login directly lands on /error.
+LOGIN_URL = "https://myaccount.uw.co.uk/login"
 COOKIE_DOMAIN_SUFFIX = "uw.co.uk"
 CSRF_COOKIE = "_csrf"
 SESSION_COOKIES = ("uw-user-session", "uw-access-token")
@@ -81,6 +82,13 @@ def fetch_cookies(email: str, password: str, *, headed: bool, timeout_s: int) ->
             context = browser.new_context()
             page = context.new_page()
             page.goto(LOGIN_URL)
+            try:
+                page.get_by_label("Email", exact=False).first.wait_for(timeout=15000)
+            except PlaywrightTimeout:
+                raise SystemExit(
+                    f"login form did not appear (on {page.url.split('?')[0]})"
+                    + ("; UW served its error page" if "/error" in page.url else "")
+                ) from None
             page.get_by_label("Email", exact=False).first.fill(email)
             page.get_by_label("Password", exact=False).first.fill(password)
             page.get_by_role("button", name="Log in", exact=False).first.click()
